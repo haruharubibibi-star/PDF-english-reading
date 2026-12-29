@@ -1,0 +1,144 @@
+/* ==========================================================================
+   AI 外语阅读语料收集与复习系统 — 主题与设计变量系统 (themes.css)
+   极简纸质编辑风 · 4 套浅色主题，通过 html[data-theme] 切换
+   ========================================================================== */
+
+:root {
+  /* 字体栈：英文优雅衬线 + 中文宋体自然混排 */
+  --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman",
+    "Source Han Serif SC", "STSong", "SimSun", "宋体", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* 排版默认变量：UI 控件字号独立固定，核心阅读/学习区字号支持 14px–30px 自由调节 */
+  --ui-font-size: 14px;
+  --reading-font-size: 18px;
+  --font-size-body: var(--reading-font-size);
+  --line-height-body: 1.75;
+
+  /* 圆角与间距体系 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* 极简刊物风：以 1px 细腻边框替代厚重阴影，仅在浮层保留极轻投影 */
+  --shadow-float: 0 2px 6px rgba(40, 32, 24, 0.06);
+  --shadow-modal: 0 4px 16px rgba(40, 32, 24, 0.09);
+
+  /* 纸张微噪点透明度（2%–3% 克制质感） */
+  --paper-grain-opacity: 0.025;
+
+  /* 通用状态色 */
+  --danger-color: #B94A48;
+  --danger-bg: rgba(185, 74, 72, 0.08);
+  --warning-color: #B27B2E;
+  --warning-bg: rgba(178, 123, 46, 0.10);
+
+  /* PDF 纸面留痕 · 分类荧光笔柔和浅色（可在自定义 CSS 中自由覆写） */
+  --hl-core-vocab: rgba(246, 224, 128, 0.55);    /* 核心词汇 · 暖鹅黄 */
+  --hl-idiom: rgba(167, 222, 190, 0.55);         /* 地道短语 · 浅薄荷绿 */
+  --hl-academic: rgba(173, 206, 238, 0.55);      /* 学术表达 · 浅雾霾蓝 */
+  --hl-long-sentence: rgba(209, 189, 235, 0.50); /* 长难句 · 浅丁香紫 */
+  --hl-terminology: rgba(242, 188, 178, 0.55);   /* 专业术语 · 浅珊瑚粉 */
+
+  /* 默认回退主题：butter-yellow（奶油暖黄） */
+  --bg-page: #FCF7E6;
+  --bg-card: #FFFDF5;
+  --bg-subtle: #F6EFE0;
+  --bg-hover: #EFE6D0;
+  --bg-canvas-well: #F3ECDA;
+  --border-color: #EAE0C2;
+  --border-strong: #D9CCA6;
+  --text-primary: #3F342A;
+  --text-secondary: #7A6B5D;
+  --text-muted: #9A8B7C;
+  --highlight-bg: #F2DF80;
+  --highlight-selection: rgba(242, 223, 128, 0.62);
+  --accent-color: #4D9A6E;
+  --accent-hover: #3F825B;
+  --accent-soft: rgba(77, 154, 110, 0.12);
+  --accent-text-on: #FFFFFF;
+}
+
+/* 1. 奶油暖黄（默认） */
+:root[data-theme="butter-yellow"] {
+  --bg-page: #FCF7E6;
+  --bg-card: #FFFDF5;
+  --bg-subtle: #F6EFE0;
+  --bg-hover: #EFE6D0;
+  --bg-canvas-well: #F3ECDA;
+  --border-color: #EAE0C2;
+  --border-strong: #D9CCA6;
+  --text-primary: #3F342A;
+  --text-secondary: #7A6B5D;
+  --text-muted: #9A8B7C;
+  --highlight-bg: #F2DF80;
+  --highlight-selection: rgba(242, 223, 128, 0.62);
+  --accent-color: #4D9A6E;
+  --accent-hover: #3F825B;
+  --accent-soft: rgba(77, 154, 110, 0.12);
+  --accent-text-on: #FFFFFF;
+}
+
+/* 2. 素笺象牙白 */
+:root[data-theme="ivory-paper"] {
+  --bg-page: #FAF8F5;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F3EFEA;
+  --bg-hover: #EAE4DC;
+  --bg-canvas-well: #F0ECE6;
+  --border-color: #E8E3DC;
+  --border-strong: #D6CFC5;
+  --text-primary: #262626;
+  --text-secondary: #6E6A65;
+  --text-muted: #948F89;
+  --highlight-bg: #F5E2DE;
+  --highlight-selection: rgba(245, 226, 222, 0.72);
+  --accent-color: #B8564F;
+  --accent-hover: #9E4640;
+  --accent-soft: rgba(184, 86, 79, 0.10);
+  --accent-text-on: #FFFFFF;
+}
+
+/* 3. 青瓷薄荷绿 */
+:root[data-theme="celadon-mist"] {
+  --bg-page: #F2F7F4;
+  --bg-card: #FBFDFB;
+  --bg-subtle: #E8F1EC;
+  --bg-hover: #DCEAE2;
+  --bg-canvas-well: #E6EFEA;
+  --border-color: #D9E6DF;
+  --border-strong: #C2D6CB;
+  --text-primary: #273830;
+  --text-secondary: #5F756A;
+  --text-muted: #849B90;
+  --highlight-bg: #D6EBDF;
+  --highlight-selection: rgba(184, 224, 202, 0.65);
+  --accent-color: #4B8366;
+  --accent-hover: #3C6E54;
+  --accent-soft: rgba(75, 131, 102, 0.12);
+  --accent-text-on: #FFFFFF;
+}
+
+/* 4. 晨雾燕麦灰 */
+:root[data-theme="oat-fog"] {
+  --bg-page: #F4F5F7;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EBEEF2;
+  --bg-hover: #E1E5EC;
+  --bg-canvas-well: #E9ECF1;
+  --border-color: #E2E5EB;
+  --border-strong: #CDD3DE;
+  --text-primary: #2B303A;
+  --text-secondary: #69707D;
+  --text-muted: #8E95A3;
+  --highlight-bg: #DFE7F2;
+  --highlight-selection: rgba(196, 214, 238, 0.68);
+  --accent-color: #526E91;
+  --accent-hover: #415978;
+  --accent-soft: rgba(82, 110, 145, 0.11);
+  --accent-text-on: #FFFFFF;
+}

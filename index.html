@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="butter-yellow">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 外语阅读语料收集与复习系统</title>
+    <link rel="icon" type="image/png" href="./icons/icon48.png" />
+    <link rel="stylesheet" href="./styles/themes.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+    <style id="custom-user-css"></style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- 顶部导航栏 -->
+      <header class="top-nav">
+        <div class="nav-left">
+          <div class="brand">
+            <span class="brand-mark">文</span>
+            <span class="brand-title">AI 外语阅读语料系统</span>
+          </div>
+          <span class="nav-divider"></span>
+          <button type="button" class="btn btn-sm" id="nav-open-pdf-btn">
+            打开本地 PDF
+          </button>
+          <input
+            type="file"
+            id="pdf-file-input"
+            accept=".pdf,application/pdf"
+            class="hidden"
+          />
+        </div>
+
+        <nav class="nav-tabs" aria-label="主视图切换">
+          <button
+            type="button"
+            class="nav-tab active"
+            data-view-tab="reader"
+          >
+            PDF 阅读
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            data-view-tab="corpus"
+          >
+            语料库管理
+            <span class="badge-count" id="nav-corpus-count">0</span>
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            data-view-tab="review"
+          >
+            今日复习
+            <span class="badge-count" id="nav-due-count">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-right">
+          <button type="button" class="btn btn-sm" id="toggle-focus-btn" title="隐藏顶部导航，进入专注阅读模式">
+            专注模式
+          </button>
+          <button type="button" class="btn btn-sm" id="open-appearance-btn">
+            外观
+          </button>
+          <button type="button" class="btn btn-sm" id="open-api-btn">
+            API 设置
+          </button>
+          <button type="button" class="btn btn-sm" id="open-guide-btn" title="查看免费 API 配置与使用指南">
+            教程
+          </button>
+        </div>
+      </header>
+
+      <!-- 专注模式右上角退出按钮 -->
+      <button
+        type="button"
+        class="focus-exit-btn hidden"
+        id="exit-focus-btn"
+        title="退出专注模式 (Esc)"
+      >
+        <span>退出专注</span>
+        <span class="kbd-hint">Esc</span>
+      </button>
+
+      <!-- 主工作区 -->
+      <main class="main-workspace">
+        <!-- 视图一：PDF 阅读（双栏布局） -->
+        <section id="view-reader" class="view-panel active">
+          <div class="reader-layout">
+            <!-- 左侧 PDF 主阅读区 -->
+            <div class="pdf-pane" id="pdf-pane">
+              <div class="pdf-progress-track" aria-label="阅读进度">
+                <div class="pdf-progress-fill" id="pdf-progress-fill"></div>
+              </div>
+              <div class="pdf-toolbar">
+                <div class="pdf-file-info">
+                  <span class="pdf-file-name" id="pdf-file-name">未打开 PDF 文档</span>
+                </div>
+
+                <div class="pdf-controls-group">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-icon"
+                    id="prev-page-btn"
+                    title="上一页 (←)"
+                    disabled
+                  >
+                    上一页
+                  </button>
+                  <label class="page-jump">
+                    <input
+                      type="number"
+                      id="page-num-input"
+                      class="page-input"
+                      min="1"
+                      value=""
+                      aria-label="当前页码"
+                      disabled
+                    />
+                    <span id="page-count-label">/ 0</span>
+                  </label>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-icon"
+                    id="next-page-btn"
+                    title="下一页 (→)"
+                    disabled
+                  >
+                    下一页
+                  </button>
+                </div>
+
+                <div class="pdf-controls-group">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-icon"
+                    id="zoom-out-btn"
+                    title="缩小"
+                    disabled
+                  >
+                    −
+                  </button>
+                  <span class="zoom-label" id="zoom-level-label">135%</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-icon"
+                    id="zoom-in-btn"
+                    title="放大"
+                    disabled
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="zoom-fit-btn"
+                    disabled
+                  >
+                    适合宽度
+                  </button>
+                </div>
+              </div>
+
+              <div class="highlight-legend-bar" id="highlight-legend-bar">
+                <div class="highlight-legend-items" id="highlight-legend-items"></div>
+                <div class="highlight-legend-controls">
+                  <span class="page-highlight-count" id="page-highlight-count"></span>
+                  <button
+                    type="button"
+                    class="toggle-highlights-btn"
+                    id="toggle-highlights-btn"
+                    aria-pressed="true"
+                  >
+                    隐藏高亮
+                  </button>
+                </div>
+              </div>
+
+              <div class="pdf-viewport" id="pdf-viewport">
+                <div class="pdf-empty-state" id="pdf-empty-state">
+                  <div class="pdf-empty-icon">§</div>
+                  <h2 class="pdf-empty-title">打开外语 PDF 开始沉浸阅读</h2>
+                  <p class="pdf-empty-desc">
+                    将本地英文论文、外刊或电子书拖拽至此区域，或点击下方按钮选择文件。纯本地浏览器解析，文件不会上传至任何第三方服务器。
+                  </p>
+                  <div class="pdf-empty-actions">
+                    <button type="button" class="btn btn-primary" id="empty-open-pdf-btn">
+                      选择本地 PDF 文件
+                    </button>
+                    <button type="button" class="btn" id="load-sample-pdf-btn">
+                      载入示例英文 PDF
+                    </button>
+                  </div>
+                  <div class="pdf-empty-guide-row">
+                    <button type="button" class="btn btn-sm btn-guide-subtle" id="empty-open-guide-btn">
+                      使用教程（含免费 AI 接口配置）
+                    </button>
+                  </div>
+                  <div class="pdf-empty-tips">
+                    <span>支持精准划词与自动句意抓取</span>
+                    <span>← / → 键快速翻页</span>
+                  </div>
+                </div>
+
+                <div class="pdf-page-wrapper hidden" id="pdf-page-wrapper">
+                  <canvas class="pdf-canvas" id="pdf-canvas"></canvas>
+                  <div class="highlight-layer" id="pdf-highlight-layer"></div>
+                  <div class="textLayer" id="pdf-text-layer"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧 AI 解析侧边栏 -->
+            <aside class="analysis-sidebar">
+              <div class="sidebar-header">
+                <h2 class="sidebar-title">语境解析与收藏</h2>
+                <span class="tiny-label" style="font-size:12px;color:var(--text-muted);">
+                  自动存入本地语料库
+                </span>
+              </div>
+              <div class="sidebar-body">
+                <div id="analysis-current-slot"></div>
+                <div id="analysis-recent-slot"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 视图二：语料库管理 -->
+        <section id="view-corpus" class="view-panel">
+          <div class="corpus-layout">
+            <aside class="corpus-sidebar">
+              <div>
+                <input
+                  type="search"
+                  id="corpus-search-input"
+                  class="search-box"
+                  placeholder="搜索词条、原句、释义或标签…"
+                />
+              </div>
+
+              <div>
+                <h3 class="filter-group-title">按分类筛选</h3>
+                <div class="filter-list" id="corpus-category-filters"></div>
+              </div>
+
+              <div>
+                <h3 class="filter-group-title">按细分标签筛选</h3>
+                <div class="tag-cloud" id="corpus-tag-filters"></div>
+              </div>
+            </aside>
+
+            <div class="corpus-main">
+              <div class="corpus-toolbar">
+                <div class="corpus-summary" id="corpus-summary-text">
+                  共 <strong>0</strong> 条语料
+                </div>
+                <div class="corpus-actions">
+                  <select id="corpus-sort-select" class="category-select" aria-label="排序方式">
+                    <option value="created_desc">按收录时间（最新优先）</option>
+                    <option value="review_asc">按下次复习时间（到期优先）</option>
+                  </select>
+                  <button type="button" class="btn btn-sm" id="import-json-btn">
+                    导入 JSON
+                  </button>
+                  <input
+                    type="file"
+                    id="import-json-input"
+                    accept=".json,application/json"
+                    class="hidden"
+                  />
+                  <button type="button" class="btn btn-sm" id="export-excel-btn">
+                    导出 Excel (.xlsx)
+                  </button>
+                  <button type="button" class="btn btn-sm" id="export-json-btn">
+                    导出 JSON
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" id="clear-data-btn">
+                    清空测试数据
+                  </button>
+                </div>
+              </div>
+
+              <div class="corpus-list-scroll">
+                <div class="corpus-grid" id="corpus-cards-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 视图三：今日复习 -->
+        <section id="view-review" class="view-panel">
+          <div class="review-layout">
+            <div class="review-container">
+              <div class="review-header-bar">
+                <div class="sub-mode-tabs">
+                  <button
+                    type="button"
+                    class="sub-mode-tab active"
+                    data-review-mode="flashcard"
+                  >
+                    翻卡复习
+                  </button>
+                  <button
+                    type="button"
+                    class="sub-mode-tab"
+                    data-review-mode="story"
+                  >
+                    AI 语境串词测试
+                  </button>
+                </div>
+                <div class="review-stats-strip" id="review-stats-strip"></div>
+              </div>
+
+              <div id="review-flashcard-panel"></div>
+              <div id="review-story-panel" class="hidden"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 划词轻量悬浮按钮 -->
+    <div id="selection-popover" class="selection-popover hidden">
+      <button type="button" class="selection-popover-btn" id="popover-analyze-btn">
+        ✦ AI 解析并收藏
+      </button>
+    </div>
+
+    <!-- 弹窗 1：【外观】设置 -->
+    <div id="appearance-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="appearance-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="appearance-modal-title">外观与纸张风格</h3>
+          <button type="button" class="modal-close" data-close-modal="appearance" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-field">
+            <span class="form-label-row">浅色纸质主题</span>
+            <div class="theme-grid" id="theme-option-grid"></div>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="font-size-slider">阅读与学习区字号（14px–30px）</label>
+              <span class="form-value-pill" id="font-size-value">18px</span>
+            </div>
+            <div class="slider-with-stepper">
+              <button type="button" class="btn btn-sm" data-font-step="-1" title="减小 1px">A−</button>
+              <input
+                type="range"
+                id="font-size-slider"
+                class="range-slider"
+                min="14"
+                max="30"
+                step="1"
+                value="18"
+              />
+              <button type="button" class="btn btn-sm" data-font-step="1" title="增大 1px">A+</button>
+            </div>
+            <p class="form-help">作用于 AI 释义卡片、语料库详情、复习闪卡与串词短文；导航栏与按钮保持紧凑不溢出。</p>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="line-height-slider">正文行距</label>
+              <span class="form-value-pill" id="line-height-value">1.75</span>
+            </div>
+            <input
+              type="range"
+              id="line-height-slider"
+              class="range-slider"
+              min="1.5"
+              max="2.0"
+              step="0.05"
+              value="1.75"
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="custom-css-input">自定义 CSS（实时注入并持久化）</label>
+            </div>
+            <textarea
+              id="custom-css-input"
+              class="form-textarea"
+              placeholder="例如：&#10;:root { --accent-color: #3D7A58; }&#10;.analysis-sidebar { width: 480px; }"
+            ></textarea>
+            <p class="form-help">
+              支持覆写 themes.css 中的任意 CSS 变量（如 --bg-page、--highlight-bg、--font-serif）或页面组件样式。
+            </p>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="save-custom-css-btn">
+                保存自定义 CSS
+              </button>
+              <button type="button" class="btn btn-sm" id="reset-custom-css-btn">
+                重置
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="appearance">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗 2：【API 设置】 -->
+    <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="api-modal-title">大模型 API 设置</h3>
+          <button type="button" class="modal-close" data-close-modal="api" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-field">
+            <span class="form-label-row">常用接口快捷模板</span>
+            <div class="preset-row" id="api-presets-row"></div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label-row" for="api-base-url-input">API Base URL</label>
+            <input
+              type="url"
+              id="api-base-url-input"
+              class="form-input"
+              placeholder="https://api.openai.com/v1"
+            />
+            <p class="form-help">
+              兼容 OpenAI Chat Completions 协议（如 OpenAI、DeepSeek、Gemini 兼容接口、OpenRouter、本地 Ollama）。
+            </p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label-row" for="api-key-input">API Key</label>
+            <div style="display:flex;gap:6px;">
+              <input
+                type="password"
+                id="api-key-input"
+                class="form-input"
+                placeholder="sk-..."
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-sm" id="toggle-api-key-btn">显示</button>
+            </div>
+            <p class="form-help" id="api-storage-hint">仅保存在浏览器本地存储，绝不上传至任何第三方。</p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label-row" for="api-model-input">Model 名称</label>
+            <input
+              type="text"
+              id="api-model-input"
+              class="form-input"
+              placeholder="gpt-4o-mini / deepseek-chat / gemini-2.5-flash"
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="api-json-format-check" checked />
+            <span>请求时附带 response_format: json_object（若接口不支持将自动降级重试）</span>
+          </label>
+
+          <div id="api-test-status" class="inline-notice hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="test-api-btn">测试连接</button>
+          <button type="button" class="btn btn-primary" id="save-api-btn">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗 3：清空语料二次确认 -->
+    <div id="confirm-clear-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-dialog" style="max-width:420px;">
+        <div class="modal-header">
+          <h3 class="modal-title">确认清空全部语料？</h3>
+          <button type="button" class="modal-close" data-close-modal="confirm-clear" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin:0;color:var(--text-secondary);">
+            此操作将删除本地存储的所有已收集语料与复习进度，且无法恢复。建议先点击「导出 JSON」进行备份。
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="confirm-clear">取消</button>
+          <button type="button" class="btn btn-danger" id="confirm-clear-btn">确认清空</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗 4：使用教程 -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <div class="modal-dialog modal-dialog-wide">
+        <div class="modal-header">
+          <h3 class="modal-title" id="guide-modal-title">使用教程 · 快速上手</h3>
+          <button type="button" class="modal-close" data-close-modal="guide" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <!-- 第一步：配置免费 AI 接口 -->
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-step-badge">第一步</span>
+              <h4 class="guide-section-title">配置免费 AI 接口（以智谱 AI 为例，国内直连免费）</h4>
+            </div>
+
+            <ol class="guide-steps-list">
+              <li>
+                <strong>登录智谱 AI 开放平台：</strong>前往
+                <a
+                  href="https://open.bigmodel.cn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="guide-link"
+                >https://open.bigmodel.cn</a>
+                ，使用手机号注册并登录即可。
+              </li>
+              <li>
+                <strong>获取 API Key：</strong>登录后点击右上角个人头像/菜单进入
+                <strong>「API Keys」</strong>（或密钥管理），点击新建并复制生成的密钥。
+              </li>
+              <li>
+                <strong>填入本页面的「API 设置」：</strong>
+                <div class="guide-kv-box">
+                  <div class="guide-kv-row">
+                    <span class="guide-kv-label">接口类型</span>
+                    <span class="guide-kv-val">OpenAI 兼容</span>
+                  </div>
+                  <div class="guide-kv-row">
+                    <span class="guide-kv-label">Base URL</span>
+                    <code class="guide-code">https://open.bigmodel.cn/api/paas/v4</code>
+                    <button
+                      type="button"
+                      class="btn btn-sm guide-copy-btn"
+                      data-copy-text="https://open.bigmodel.cn/api/paas/v4"
+                      data-copy-label="Base URL"
+                    >
+                      复制
+                    </button>
+                  </div>
+                  <div class="guide-kv-row">
+                    <span class="guide-kv-label">模型名称</span>
+                    <div class="guide-code-wrap">
+                      <code class="guide-code">glm-4-flash</code>
+                      <span class="guide-free-tag">永久免费</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-sm guide-copy-btn"
+                      data-copy-text="glm-4-flash"
+                      data-copy-label="模型名称"
+                    >
+                      复制
+                    </button>
+                  </div>
+                  <div class="guide-kv-row">
+                    <span class="guide-kv-label">API Key</span>
+                    <span class="guide-kv-val">粘贴刚才复制的密钥并保存</span>
+                  </div>
+                </div>
+              </li>
+            </ol>
+
+            <div class="guide-quick-action">
+              <button type="button" class="btn btn-primary btn-sm" id="guide-fill-zhipu-btn">
+                一键填入智谱参数并去设置
+              </button>
+            </div>
+
+            <blockquote class="guide-note-quote">
+              如果你偏好使用 DeepSeek、Kimi、Google Gemini 或其他大模型，配置方式完全同理，直接在「API 设置」中填入对应平台的 Base URL、模型名称与 API Key 即可。
+            </blockquote>
+          </section>
+
+          <!-- 第二步：核心功能速览 -->
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-step-badge">第二步</span>
+              <h4 class="guide-section-title">核心功能速览</h4>
+            </div>
+
+            <ul class="guide-feature-list">
+              <li>
+                <strong>划词语境解析：</strong>打开英文 PDF，鼠标选中生词或短语，右侧结合上下文自动生成中英文释义与语法拆解。
+              </li>
+              <li>
+                <strong>纸面自动留痕：</strong>解析过的词条自动存入本地语料库，并在 PDF 原文对应位置留下高亮标记。
+              </li>
+              <li>
+                <strong>艾宾浩斯复习与串词：</strong>在「今日复习」中按记忆曲线巩固生词，支持让 AI 将到期词条编成新短文进行语境复习。
+              </li>
+              <li>
+                <strong>本地存储与数据备份：</strong>数据保存在当前浏览器本地（IndexedDB）；换设备或换浏览器前，可在语料库中「导出 JSON」，到新环境「导入 JSON」无缝恢复。
+              </li>
+            </ul>
+          </section>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="guide-go-api-btn">去配置 API</button>
+          <button type="button" class="btn btn-primary" data-close-modal="guide">开始阅读</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
